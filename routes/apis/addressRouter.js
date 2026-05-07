@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import ListAddressController from '../../app/Controllers/AddressApi/ListAddressController.js';
 import GetAddressController from '../../app/Controllers/AddressApi/GetAddressController.js';
 import CreateAddressController from '../../app/Controllers/AddressApi/CreateAddressController.js';

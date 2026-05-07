@@ -30,3 +30,50 @@ export default async function CreateAddressController(request, response) {
         return response.status(500).json({ error: 'Internal server error' });
     }
 }
+
+module.exports = async (req, res) => {
+    try {
+        const db = req.app.get('db');
+
+        const {
+            street,
+            number,
+            district,
+            city,
+            state,
+            zip_code,
+            user_id
+        } = req.body;
+
+        const result = await db.query(`
+            INSERT INTO addresses
+            (
+                street,
+                number,
+                district,
+                city,
+                state,
+                zip_code,
+                user_id
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING *
+        `, [
+            street,
+            number,
+            district,
+            city,
+            state,
+            zip_code,
+            user_id
+        ]);
+
+        return res.status(201).json(result.rows[0]);
+
+    } catch (error) {
+        return res.status(500).json({
+            error: true,
+            message: error.message
+        });
+    }
+};

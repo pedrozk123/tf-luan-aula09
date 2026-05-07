@@ -24,3 +24,58 @@ export default async function UpdateAddressController(request, response) {
         return response.status(500).json({ error: 'Internal server error' });
     }
 }
+
+module.exports = async (req, res) => {
+    try {
+        const db = req.app.get('db');
+        const { id } = req.params;
+
+        const {
+            street,
+            number,
+            district,
+            city,
+            state,
+            zip_code,
+            user_id
+        } = req.body;
+
+        const result = await db.query(`
+            UPDATE addresses
+            SET
+                street = $1,
+                number = $2,
+                district = $3,
+                city = $4,
+                state = $5,
+                zip_code = $6,
+                user_id = $7
+            WHERE id = $8
+            RETURNING *
+        `, [
+            street,
+            number,
+            district,
+            city,
+            state,
+            zip_code,
+            user_id,
+            id
+        ]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: true,
+                message: 'Address not found'
+            });
+        }
+
+        return res.status(200).json(result.rows[0]);
+
+    } catch (error) {
+        return res.status(500).json({
+            error: true,
+            message: error.message
+        });
+    }
+};
